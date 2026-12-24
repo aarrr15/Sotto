@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.sotto.notch</string>
+<key>CFBundleName</key><string>Sotto</string>
+<key>CFBundleExecutable</key><string>Sotto</string>
+<key>CFBundleIconFile</key><string>Voice.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSMicrophoneUsageDescription</key><string>Capture your voice while you dictate or give a command.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Transcribe speech for dictation and commands. On-device recognition is enabled by default.</string>
+<key>NSCalendarsFullAccessUsageDescription</key><string>Read today’s events when you ask about your calendar. Sotto does not change events.</string>
+<key>NSAppleEventsUsageDescription</key><string>Read the current Spotify track and control playback when you ask.</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>
