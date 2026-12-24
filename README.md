@@ -2,11 +2,39 @@
 
 Sotto is a voice assistant for Mac that lives in the notch. Open apps and websites, dictate, set timers, and more.
 
-## Get started
+## Installation
 
-Sotto needs an Apple silicon Mac with macOS 14 or later. Install Apple's Command Line Tools and run `./build.sh` from the project folder, then open `Mac/Sotto.app`.
+### Requirements
+* An **Apple silicon Mac** (M1, M2, M3, etc.)
+* **macOS 14 (Sonoma)** or later
 
-Hover over the notch and click the panel. Allow microphone and speech recognition access when prompted. Click the panel and speak.
+### Build from Source
+
+1. **Clone the repository** (or click **Code > Download ZIP** and unzip the folder):
+   ```bash
+   git clone https://github.com
+   cd Sotto
+   ```
+
+2. **Install Apple's Command Line Tools** *(skip if you already have Xcode or developer tools installed)*:
+   ```bash
+   xcode-select --install
+   ```
+
+3. **Build the app:**
+   ```bash
+   ./build.sh
+   ```
+   *(If you encounter a permission error, run `chmod +x build.sh` first.)*
+
+4. **Launch Sotto:**
+   ```bash
+   open Mac/Sotto.app
+   ```
+
+5. **Grant Permissions:**
+   Hover over your Mac's notch and click the panel. Allow **Microphone** and **Speech Recognition** access when prompted.
+
 
 ## Try it
 
