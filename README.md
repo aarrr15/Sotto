@@ -10,11 +10,7 @@ Sotto is a voice assistant for Mac that lives in the notch. Open apps and websit
 
 ### Build from Source
 
-1. **Clone the repository** (or click **Code > Download ZIP** and unzip the folder):
-   ```bash
-   git clone https://github.com
-   cd Sotto
-   ```
+1. Download ZIP** and unzip the folder):
 
 2. **Install Apple's Command Line Tools** *(skip if you already have Xcode or developer tools installed)*:
    ```bash
