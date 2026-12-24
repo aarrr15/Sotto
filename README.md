@@ -60,4 +60,4 @@ Say "Open github.com", "Switch to Spotify", or "Set a five-minute timer".
 
 Hold Fn, speak, and release to ask Sotto or give a command. To dictate into a text field, choose Start or finish dictation from the waveform menu.
 
-For open-ended questions, choose a provider in Settings → Agent. Open Settings from the waveform icon in the menu bar.
+
