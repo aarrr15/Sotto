@@ -214,6 +214,11 @@ final class Model: ObservableObject {
             return success
         }
         switch action {
+        case .write(let body):
+            guard !body.trimmed.isEmpty else { answer = "I didn’t hear anything to write."; break }
+            guard let target = app else { answer = "Click a text field first, then ask Sotto to write."; break }
+            do { try Editor.insert(body.formattedSpeech(clean: true, phrases: phrases), into: target); answer = "Wrote the text into \(target.localizedName ?? "the active app")." }
+            catch { answer = "Couldn’t write into \(target.localizedName ?? "the active app"). Check the text field." }
         case .site(let host):
             answer = open(URL(string: "https://" + host), "Opened \(host).")
         case .spotify(let action):
@@ -236,6 +241,10 @@ final class Model: ObservableObject {
                 answer = "Switched to " + answer.dropFirst(7)
             }
         case .search(let term): answer = open(webURL("https://www.google.com/search", term), "Searching for “\(term)”.")
+        case .video(let term):
+            let browser = app?.localizedName ?? ""
+            let target = (browser.localizedCaseInsensitiveContains("Safari") || browser.localizedCaseInsensitiveContains("Chrome")) ? "YouTube" : "the web"
+            answer = open(webURL("https://www.youtube.com/results", term), "Searching YouTube for “\(term)” in \(target).")
         case .map(let place): answer = open(webURL("https://maps.apple.com/", place), "Showing “\(place)” in Maps.")
         case .note(let body):
             do {
@@ -283,7 +292,8 @@ final class Model: ObservableObject {
                 catch { answer = "Couldn’t update the selection in this app." }
             } else { speak(selected); answer = "Reading selection." }
         case .ask, .unknown:
-            if ["hi","hello","hey","hey sotto","hello sotto","are you there"].contains(text.lowercased().sub("[.?!]+$", "")) {
+            let normalized = text.lowercased().sub("[.?!]+$", "").trimmed
+            if ["hi","hello","hey","hi there","hello there","hey there","hey sotto","hello sotto","are you there"].contains(normalized) {
                 answer = "Hi! I’m here. What can I do for you?"
                 break
             }
@@ -292,7 +302,7 @@ final class Model: ObservableObject {
                 ask(text, selection: selection, app: app)
                 return
             }
-            answer = "Try “Open Safari” or “Set a timer for 5 minutes”. See Agent for more commands."
+            answer = "I’m not sure what you want me to do with “\(text)”. Should I open something, search the web, write it, or answer a question?"
         }
         finish(text, answer, app)
     }

@@ -46,16 +46,24 @@ extension String {
     }
 }
 
-enum MusicAction: Equatable { case current, next, previous, pause, play }
+enum MusicAction: Equatable { case current, next, previous, pause, play, search(String) }
 
 enum Command: Equatable {
     case spotify(MusicAction), agenda, site(String)
-    case open(String), search(String), map(String), note(String), draft(String), copy(String)
+    case open(String), search(String), video(String), map(String), note(String), draft(String), copy(String), write(String)
     case timer(Int), cancelTimer, time, date, history, read, transform(String), ask(String), help, unknown
 
     static func parse(_ source: String) -> Command {
         let input = source.trimmed.sub(#"[.?!]+$"#, "").sub(#"^(?:(?:hey )?sotto,? |please |can you |could you )+"#, "").trimmed
         let key = input.lowercased()
+        if ["hi", "hello", "hey", "hi there", "hello there", "hey there", "hey sotto", "hello sotto", "are you there"].contains(key) { return .ask(input) }
+        if key.range(of: #"^(?:go to|open|switch to) spotify and play "#, options: .regularExpression) != nil {
+            let tail = input.components(separatedBy: " and play ").last?.sub(#"^me\s+"#, "") ?? input
+            return .spotify(.search(tail))
+        }
+        if key.range(of: #"^play (?:me )?.+ video$"#, options: .regularExpression) != nil {
+            return .video(input.sub(#"^play (?:me )?"#, ""))
+        }
         switch key {
         case "what song is currently playing on spotify", "what's playing", "what is playing", "what song is playing", "what song is currently playing", "what is playing on spotify", "what's playing on spotify", "what song is this", "what song is playing on spotify", "what's currently playing on spotify": return .spotify(.current)
         case "next track", "skip", "skip song", "skip the current song", "skip the current track", "skip the current song on spotify", "skip the current track on spotify", "skip this song", "skip this track", "next song", "next song on spotify", "skip to the next song", "skip the song": return .spotify(.next)
@@ -88,20 +96,24 @@ enum Command: Equatable {
             return .unknown
         }
         let actions: [([String], (String) -> Command)] = [
+            (["write", "type", "enter"], Command.write),
+            (["play", "play on spotify"], { tail in .spotify(.search(tail)) }),
             (["search the web for", "search google for", "search for", "google", "look up", "search"], Command.search),
             (["directions to", "show me a map of", "map of", "map"], Command.map),
             (["take a note", "make a note", "new note", "note"], Command.note),
             (["draft an email", "draft email", "compose an email"], Command.draft),
             (["copy to clipboard", "copy"], Command.copy),
-            (["open", "launch", "switch to", "go to"], Command.open),
+            (["open", "launch", "switch to", "go to", "go on"], Command.open),
             (["ask", "explain", "summarize", "rewrite", "translate"], { _ in .ask(input) })
         ]
         for (prefixes, make) in actions {
             for prefix in prefixes where key.hasPrefix(prefix + " ") || key.hasPrefix(prefix + ":") || key.hasPrefix(prefix + ",") {
                 let tail = String(input.dropFirst(prefix.count)).sub(#"^[,: ]+"#, "")
                 if !tail.isEmpty {
-                    if prefix == "open" || prefix == "go to" {
-                        let host = tail.lowercased().sub(#"^https?://"#, "").sub(#"\s+dot\s+|\s*\.\s*"#, ".").sub(#"/$"#, "")
+                    if ["open", "go to", "go on", "switch to", "launch"].contains(prefix) {
+                        var host = tail.lowercased().sub(#"^https?://"#, "").sub(#"\s+dot\s+|\s*\.\s*"#, ".").sub(#"\s+(?:on|using)\s+(?:google|chrome|safari|the browser)$"#, "").sub(#"/$"#, "")
+                        let aliases = ["youtube": "youtube.com", "google": "google.com", "gmail": "gmail.com", "google docs": "docs.google.com"]
+                        if let alias = aliases[host] { host = alias }
                         if host.range(of: #"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$"#, options: .regularExpression) != nil {
                             return .site(host)
                         }

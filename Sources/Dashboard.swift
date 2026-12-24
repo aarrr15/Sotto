@@ -92,7 +92,7 @@ struct Dashboard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(input.mode != nil ? "Listening…" : input.ready ? "Ready when you are" : "Welcome to Sotto")
                     .font(.system(size: 27, weight: .bold)).tracking(-0.8)
-                Text(input.ready ? "Hold Fn to dictate or Right Option for commands." : "Use your voice to type and control your Mac.")
+                Text(input.ready ? "Hold Fn to ask Sotto or control your Mac." : "Use your voice to type and control your Mac.")
                     .font(.system(size: 14)).foregroundStyle(Color(rgb: 0x45576b))
                 if !input.ready {
                     Button("Enable voice input") { input.requestAccess() }.buttonStyle(Raised(dark: true)).padding(.top, 7)
@@ -230,7 +230,7 @@ struct Dashboard: View {
         line(title, detail) { Toggle(title, isOn: binding).labelsHidden().toggleStyle(.switch).controlSize(.small) }
     }
     @ViewBuilder var dictation: some View {
-        info("mic.fill", "Dictate anywhere", "Hold Fn while speaking. Release to type at your cursor. Esc cancels.")
+        info("mic.fill", "Ask Sotto anywhere", "Hold Fn while speaking. Release to run the command. Esc cancels.")
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("Microphone check").fontWeight(.semibold)
@@ -290,7 +290,7 @@ struct Dashboard: View {
     }
 
     let examples = [
-        ("globe", "Open github.com"), ("music.note", "Switch to Spotify"),
+        ("globe", "Search for anything on the web"), ("music.note", "Play a song on Spotify"),
         ("headphones", "What song is currently playing on Spotify?"), ("forward.fill", "Skip the current song"),
         ("calendar", "What is on my calendar for today?"), ("clock", "What time is it?"),
         ("macwindow", "Open Safari"), ("globe", "Search for lunar eclipses"),
@@ -300,7 +300,14 @@ struct Dashboard: View {
         ("calendar", "What day is it?"), ("clock.arrow.circlepath", "Show history")
     ]
     @ViewBuilder var agent: some View {
-        info("sparkles", "Agent Mode", "Click the notch or hold Command to speak in English. You can also type below.")
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Say it, and it gets done").font(.system(size: 30, weight: .bold)).foregroundStyle(.white)
+            Text("Sotto shows what it understood and waits before anything sends or changes.").foregroundStyle(.white.opacity(0.68))
+        }.padding(26).frame(maxWidth: .infinity, alignment: .leading).background(Color.black, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        HStack {
+            Label("Active app context", systemImage: "cursorarrow.click.2").foregroundStyle(Color.muted)
+            Spacer(); Text(NSWorkspace.shared.frontmostApplication?.localizedName ?? "Ready").fontWeight(.semibold)
+        }.padding(16).surface()
         HStack {
             TextField("What would you like to do?", text: $model.query).inputField().onSubmit { model.run(model.query) }
             Button { model.begin(.agent) } label: { Image(systemName: input.mode == nil ? "mic.fill" : "stop.fill") }.buttonStyle(Raised())
@@ -327,6 +334,15 @@ struct Dashboard: View {
         }
         info("text.cursor", "With text selected in another app", "Say “Read this”, “Make this uppercase”, “Make this lowercase”, “Title case” or “Clean this up”. Requires Accessibility.")
         if model.reader.isSpeaking { Button("Stop reading") { model.reader.stopSpeaking(at: .immediate) }.buttonStyle(Raised()) }
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Command packs").font(.system(size: 16, weight: .semibold))
+            Text("Precise actions for common apps, plus generic Open, Search, Write, Copy, Map, Note, and text-edit commands.").foregroundStyle(Color.muted)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 145))], spacing: 8) {
+                ForEach([("globe", "Safari / Chrome"), ("music.note", "Spotify"), ("calendar", "Calendar"), ("note.text", "Notes / TextEdit"), ("folder", "Finder"), ("keyboard", "Any text field")], id: \.1) { icon, name in
+                    Label(name, systemImage: icon).padding(10).frame(maxWidth: .infinity, alignment: .leading).surface(10)
+                }
+            }
+        }
     }
 
     @ViewBuilder var settings: some View {
@@ -340,7 +356,7 @@ struct Dashboard: View {
                 Button("Open Settings") { input.settings("Accessibility") }.buttonStyle(Raised())
             }
             Divider()
-            toggle("Keyboard shortcuts", "Hold Fn to dictate, or hold Right Option or Command for Agent. Esc cancels.", $model.shortcuts)
+            toggle("Keyboard shortcuts", "Hold Fn to speak. Esc cancels. Agent Mode is available from the notch or dashboard.", $model.shortcuts)
         }.surface()
         Text("Privacy").font(.system(size: 16, weight: .semibold))
         VStack(spacing: 0) {

@@ -3,6 +3,9 @@ import Foundation
     static func main() {
         let cases: [(String, Command)] = [
             ("Open github.com.", .site("github.com")), ("Open GitHub dot com", .site("github.com")),
+            ("Open YouTube", .site("youtube.com")), ("Open YouTube on Google", .site("youtube.com")),
+            ("Go on YouTube on Safari", .site("youtube.com")),
+            ("Open Google", .site("google.com")), ("Open Gmail", .site("gmail.com")),
             ("Open file:///tmp/test", .open("file:///tmp/test")), ("Open a.com@b.com", .open("a.com@b.com")),
             ("Switch to Spotify", .open("Spotify")), ("What song is currently playing on Spotify?", .spotify(.current)),
             ("Skip the current song.", .spotify(.next)), ("Skip the current track on Spotify", .spotify(.next)),
@@ -17,6 +20,9 @@ import Foundation
             ("draft an email Hello there", .draft("Hello there")),
             ("read this aloud", .read), ("make this uppercase", .transform("uppercase")),
             ("Open history", .history), ("run a shell command", .unknown),
+            ("Hi there", .ask("Hi there")), ("Hello!", .ask("Hello")),
+            ("Go to Spotify and play me a cool song", .spotify(.search("a cool song"))),
+            ("Play me a funny video", .video("a funny video")),
             ("send a message", .unknown), ("please open", .unknown), ("", .unknown)
         ]
         for (input, expected) in cases {

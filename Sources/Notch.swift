@@ -242,7 +242,7 @@ struct Island: View {
         if model.processing { return "Working…" }
         if !notch.result.isEmpty { return notch.result }
         if !input.ready { return "Click to enable voice input" }
-        return model.shortcuts ? "Hold Fn to dictate or Right Option to ask" : "Click to talk"
+        return model.shortcuts ? "Hold Fn to ask Sotto" : "Click to talk"
     }
     var text: String { words.isEmpty ? response : "“" + words + "”  " + response }
 

@@ -140,38 +140,13 @@ final class Application: NSObject, NSApplicationDelegate {
             let ready = model.shortcuts && model.input.ready && model.input.mode == nil
                 && flags.intersection([.command, .shift, .control, .option]).isEmpty
             switch fn.update(pressed: flags.contains(.function), time: event.timestamp,
-                             canBegin: ready, holdingDictation: model.hold == .dictate) {
-            case .start: model.begin(.dictate, held: true)
+                             canBegin: ready, holdingDictation: model.hold == .agent) {
+            case .start: model.begin(.agent, held: true)
             case .finish: model.input.stop()
             case .cancel: model.input.cancel()
             case .ignore: break
             }
             return false
-        }
-        guard model.shortcuts && model.input.ready else { return false }
-        if event.type == .flagsChanged && (event.keyCode == 54 || event.keyCode == 55) && event.modifierFlags.contains(.command) && model.input.mode != nil {
-            return false
-        }
-        if event.type == .keyDown {
-            pending = nil
-            if model.hold != nil && !model.input.finishing { model.input.cancel() }
-            return false
-        }
-        guard [54,55,61].contains(event.keyCode) else { pending = nil; return false }
-        let flag: NSEvent.ModifierFlags = event.keyCode == 61 ? .option : .command
-        if event.modifierFlags.contains(flag) {
-            guard model.input.mode == nil, event.modifierFlags.intersection([.command,.shift,.control,.option,.function]).subtracting(flag).isEmpty else { pending = nil; return false }
-            pending = .agent
-            let token = UUID()
-            lastToken = token
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-                guard let self, self.pending == .agent, self.lastToken == token, self.model.input.mode == nil else { return }
-                self.pending = nil
-                self.model.begin(.agent, held: true)
-            }
-        } else {
-            pending = nil
-            if model.hold == .agent { model.input.stop() }
         }
         return false
     }

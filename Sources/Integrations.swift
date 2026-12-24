@@ -34,6 +34,11 @@ enum Spotify {
         }
         let operation: String
         switch action {
+        case .search(let query):
+            let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? query
+            let url = URL(string: "spotify:search:\(encoded)") ?? URL(string: "https://open.spotify.com/search/\(encoded)")!
+            DispatchQueue.main.async { done(NSWorkspace.shared.open(url) ? "Searching Spotify for \"\(query)\"." : "Couldn’t open Spotify search.") }
+            return
         case .current: operation = ""
         case .pause: operation = "pause"
         case .play: operation = "play"
